@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ôn Tập Hè">
+<meta name="theme-color" content="#3B82F6">
+<title>Ôn Tập Hè – Toán Lớp 1·2·3</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+:root{
+  --blue:#3B82F6;--blue-l:#EFF6FF;--blue-d:#1D4ED8;--blue-m:#BFDBFE;
+  --green:#22C55E;--green-l:#F0FDF4;--green-d:#15803D;
+  --amber:#F59E0B;--amber-l:#FFFBEB;--amber-d:#B45309;
+  --red:#EF4444;--red-l:#FEF2F2;--red-d:#B91C1C;
+  --purple:#8B5CF6;--purple-l:#F5F3FF;--purple-d:#5B21B6;
+  --teal:#14B8A6;--teal-l:#F0FDFA;
+  --pink:#EC4899;--pink-l:#FDF2F8;
+  --bg:#F8FAFF;--card:#FFF;--text:#1E293B;--muted:#64748B;--border:#E2E8F0;
+  --r:16px;--rs:10px;
+  --sh:0 2px 12px rgba(59,130,246,.08);
+  --shl:0 8px 32px rgba(59,130,246,.16);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+button{cursor:pointer;font-family:'Nunito',sans-serif}
+
+/* ════ ONBOARDING ════ */
+#scr-ob{background:linear-gradient(150deg,#EFF6FF 0%,#F0FDF4 55%,#FFFBEB 100%);align-items:center;justify-content:center;padding:20px}
+.ob-wrap{background:var(--card);border-radius:28px;padding:40px 28px 32px;max-width:400px;width:100%;box-shadow:var(--shl);text-align:center}
+.ob-emoji{font-size:76px;display:block;margin-bottom:14px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.ob-title{font-size:28px;font-weight:900;color:var(--blue-d);margin-bottom:5px}
+.ob-sub{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:28px;line-height:1.6}
+.ob-lbl{display:block;font-size:12px;font-weight:700;color:var(--text);text-align:left;margin-bottom:7px}
+.ob-input{width:100%;padding:14px 16px;border:2.5px solid var(--border);border-radius:var(--rs);font-family:'Nunito',sans-serif;font-size:18px;font-weight:700;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;background:var(--bg)}
+.ob-input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(59,130,246,.12)}
+.ob-input.err{border-color:var(--red)}
+.ob-errtxt{font-size:12px;color:var(--red);min-height:18px;text-align:left;margin-top:5px;font-weight:600}
+.ob-btn{display:block;width:100%;margin-top:20px;padding:16px;background:linear-gradient(135deg,var(--blue),var(--blue-d));color:#fff;border:none;border-radius:var(--rs);font-size:17px;font-weight:800;transition:opacity .15s,transform .1s;box-shadow:0 4px 14px rgba(59,130,246,.35)}
+.ob-btn:hover{opacity:.92}
+.ob-btn:active{transform:scale(.98)}
+.ob-btn:disabled{background:#94A3B8;box-shadow:none}
+.ob-note{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.6;padding:0 4px}
+
+/* ════ HOME ════ */
+#scr-home{background:linear-gradient(150deg,#EFF6FF 0%,#F0FDF4 55%,#FFFBEB 100%)}
+.home-top{text-align:center;padding:40px 20px 20px}
+.home-emoji{font-size:62px;display:block;margin-bottom:12px;animation:float 3s ease-in-out infinite}
+.home-ttl{font-size:clamp(22px,5.5vw,32px);font-weight:900;color:var(--blue-d);line-height:1.2;margin-bottom:6px}
+.home-sub{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:14px}
+.home-chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1.5px solid var(--border);border-radius:30px;padding:6px 15px;font-size:13px;font-weight:700;color:var(--text);box-shadow:var(--sh)}
+.grade-sec{padding:14px 18px 20px;max-width:560px;margin:0 auto;width:100%;flex:1}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.grade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g-card{background:var(--card);border-radius:var(--r);padding:17px 10px;text-align:center;border:2px solid transparent;box-shadow:var(--sh);transition:transform .18s,box-shadow .18s;position:relative;overflow:hidden}
+.g-card.active-g{cursor:pointer}
+.g-card.active-g:active{transform:scale(.97)}
+.g-card.locked{opacity:.52;cursor:not-allowed}
+.g-card .g-em{font-size:30px;margin-bottom:7px}
+.g-card .g-nm{font-size:14px;font-weight:800;color:var(--text)}
+.g-card .g-sub{font-size:10px;color:var(--muted);margin-top:3px;font-weight:600}
+.g-card .g-lock{position:absolute;top:7px;right:7px;background:#94A3B8;color:#fff;border-radius:20px;font-size:8px;padding:2px 6px;font-weight:700}
+.g-card.g1{border-color:var(--blue);background:var(--blue-l)}
+.g-card.g1 .g-nm{color:var(--blue-d)}
+.home-lb{display:block;margin:14px 18px 0;max-width:524px;width:calc(100% - 36px);margin-left:auto;margin-right:auto;background:var(--card);border:1.5px solid var(--border);border-radius:var(--rs);padding:13px;text-align:center;font-size:14px;font-weight:700;color:var(--text);box-shadow:var(--sh);transition:all .15s}
+.home-lb:hover{border-color:var(--amber);color:var(--amber-d)}
+
+/* ════ TOP NAV ════ */
+.top-nav{display:flex;align-items:center;gap:10px;padding:13px 16px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.btn-back{width:32px;height:32px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted);flex-shrink:0;transition:background .15s}
+.btn-back:hover{background:var(--border)}
+.nav-ttl{font-size:14px;font-weight:800;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-badge{font-size:11px;font-weight:700;color:var(--amber-d);background:var(--amber-l);padding:3px 10px;border-radius:20px;flex-shrink:0}
+
+/* ════ SUBJECT ════ */
+#scr-subj{background:var(--bg)}
+.subj-body{padding:14px 16px 86px;max-width:560px;margin:0 auto;width:100%;flex:1}
+.subj-sec{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:14px 0 7px}
+.subj-sec:first-child{margin-top:0}
+.t-card{background:var(--card);border-radius:var(--r);padding:12px 13px;margin-bottom:8px;border:1.5px solid var(--border);box-shadow:var(--sh);display:flex;align-items:center;gap:11px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.t-card:active{transform:scale(.98)}
+.t-card:hover{border-color:var(--blue);box-shadow:var(--shl)}
+.t-ico{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.t-body{flex:1;min-width:0}
+.t-nm{font-size:13px;font-weight:800;color:var(--text);margin-bottom:2px}
+.t-ds{font-size:11px;color:var(--muted);font-weight:600}
+.t-prog{display:flex;align-items:center;gap:6px;margin-top:5px}
+.t-bar{flex:1;height:4px;background:var(--border);border-radius:3px;overflow:hidden}
+.t-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.t-pct{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
+.dots-row{display:flex;gap:3px;margin-top:4px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border)}
+.dot.on{background:var(--amber)}
+.t-arr{font-size:16px;color:var(--border);flex-shrink:0}
+
+/* ════ LESSON ════ */
+#scr-lesson{background:var(--bg)}
+.lesson-hdr{padding:12px 16px 9px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.lesson-row1{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.lesson-nm{font-size:13px;font-weight:800;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timer{display:flex;align-items:center;gap:3px;background:var(--amber-l);color:var(--amber-d);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;flex-shrink:0}
+.q-bar{height:6px;background:var(--border);border-radius:4px;overflow:hidden}
+.q-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .4s}
+.q-num{font-size:10px;font-weight:700;color:var(--muted);text-align:right;margin-top:3px}
+.lesson-body{padding:14px 16px;max-width:480px;margin:0 auto;width:100%;flex:1;display:flex;flex-direction:column;gap:12px}
+.q-card{background:var(--card);border-radius:var(--r);padding:24px 18px;box-shadow:var(--shl);text-align:center;border:1.5px solid var(--border)}
+.q-tag{display:inline-block;font-size:10px;font-weight:700;color:var(--purple-d);background:var(--purple-l);padding:3px 10px;border-radius:20px;margin-bottom:13px}
+.q-txt{font-size:clamp(28px,9vw,46px);font-weight:900;color:var(--text);line-height:1.2}
+.q-hint{font-size:12px;color:var(--muted);font-weight:600;margin-top:8px;line-height:1.5}
+.seq-row{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.sn{width:44px;height:44px;border-radius:9px;background:var(--blue-l);border:1.5px solid var(--blue-m);color:var(--blue-d);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.sb{width:44px;height:44px;border-radius:9px;background:var(--amber-l);border:2px dashed var(--amber);color:var(--amber-d);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;transition:background .2s,border .2s}
+.sb.ok{background:var(--green-l);border:2px solid var(--green);color:var(--green-d)}
+.sb.er{background:var(--red-l);border:2px solid var(--red);color:var(--red-d)}
+.s-arrow{font-size:13px;color:var(--muted)}
+.ans-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ans-btn{background:var(--card);border:2px solid var(--border);border-radius:var(--rs);padding:14px 10px;font-size:22px;font-weight:800;color:var(--text);transition:all .15s;min-height:60px;width:100%}
+.ans-btn:hover:not(:disabled){border-color:var(--blue);background:var(--blue-l);color:var(--blue-d);transform:translateY(-2px)}
+.ans-btn:active:not(:disabled){transform:scale(.97)}
+.ans-btn.c{background:var(--green-l);border-color:var(--green);color:var(--green-d)}
+.ans-btn.w{background:var(--red-l);border-color:var(--red);color:var(--red-d)}
+.ans-btn.rv{background:var(--green-l);border-color:var(--green);color:var(--green-d);opacity:.6}
+.ans-btn:disabled{cursor:not-allowed}
+
+/* ════ RESULT ════ */
+#scr-result{background:linear-gradient(150deg,#EFF6FF,#F0FDF4)}
+.result-body{padding:30px 20px;max-width:480px;margin:0 auto;width:100%;flex:1;display:flex;flex-direction:column;align-items:center}
+.r-emoji{font-size:80px;margin-bottom:12px;animation:popIn .5s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.r-ttl{font-size:26px;font-weight:900;color:var(--text);margin-bottom:7px;text-align:center}
+.r-msg{font-size:14px;color:var(--muted);font-weight:600;text-align:center;line-height:1.6;margin-bottom:22px;max-width:300px}
+.ring-wrap{margin-bottom:16px}
+.ring-wrap svg{width:130px;height:130px}
+.ring-bg{fill:none;stroke:#E2E8F0;stroke-width:9}
+.ring-arc{fill:none;stroke-width:9;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73;transform-origin:65px 65px;transform:rotate(-90deg);transition:stroke-dashoffset 1s ease,stroke .4s}
+.ring-pct{font-size:30px;font-weight:900;fill:var(--text);font-family:'Nunito',sans-serif}
+.ring-frac{font-size:12px;fill:var(--muted);font-family:'Nunito',sans-serif}
+.stars-row{display:flex;gap:9px;justify-content:center;margin:4px 0 18px}
+.star{font-size:30px}
+.star.earn{animation:starBurst .4s cubic-bezier(.175,.885,.32,1.275) forwards}
+@keyframes starBurst{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+.stats-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-bottom:22px}
+.s3-card{background:var(--card);border-radius:var(--rs);padding:12px 7px;text-align:center;box-shadow:var(--sh)}
+.s3-num{font-size:22px;font-weight:900;line-height:1}
+.s3-lbl{font-size:10px;font-weight:700;color:var(--muted);margin-top:3px}
+.r-btns{display:flex;flex-direction:column;gap:9px;width:100%}
+.btn-main{background:linear-gradient(135deg,var(--blue),var(--blue-d));color:#fff;border:none;border-radius:var(--rs);padding:15px;font-size:15px;font-weight:800;box-shadow:0 4px 14px rgba(59,130,246,.3);transition:opacity .15s,transform .1s}
+.btn-main:hover{opacity:.9}
+.btn-main:active{transform:scale(.98)}
+.btn-sec{background:var(--card);color:var(--text);border:1.5px solid var(--border);border-radius:var(--rs);padding:13px;font-size:13px;font-weight:700;transition:all .15s}
+.btn-sec:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ════ HISTORY ════ */
+#scr-hist{background:var(--bg)}
+.hist-body{padding:14px 16px 86px;max-width:560px;margin:0 auto;width:100%;flex:1}
+.empty-msg{text-align:center;padding:64px 20px;color:var(--muted);font-size:14px;font-weight:600;line-height:1.8}
+.h-row{background:var(--card);border-radius:var(--rs);padding:11px 13px;margin-bottom:7px;border:1.5px solid var(--border);display:flex;align-items:center;gap:11px;box-shadow:var(--sh)}
+.h-ico{font-size:24px;flex-shrink:0}
+.h-info{flex:1;min-width:0}
+.h-nm{font-size:12px;font-weight:800;color:var(--text)}
+.h-dt{font-size:10px;color:var(--muted);font-weight:600;margin-top:2px}
+.h-score{font-size:13px;font-weight:900;text-align:right;flex-shrink:0;line-height:1.3}
+.clr-great{color:var(--green-d)} .clr-ok{color:var(--amber-d)} .clr-retry{color:var(--red-d)}
+
+/* ════ LEADERBOARD ════ */
+#scr-lb{background:var(--bg)}
+.lb-body{padding:14px 16px 86px;max-width:560px;margin:0 auto;width:100%;flex:1}
+.lb-refresh{display:block;margin:0 auto 13px;background:none;border:1.5px solid var(--border);border-radius:20px;padding:6px 18px;font-size:12px;font-weight:700;color:var(--muted);transition:all .15s}
+.lb-refresh:hover{border-color:var(--blue);color:var(--blue)}
+.lb-row{background:var(--card);border-radius:var(--r);padding:13px 14px;margin-bottom:8px;border:1.5px solid var(--border);box-shadow:var(--sh);display:flex;align-items:center;gap:11px}
+.lb-row.me{border-color:var(--blue);background:var(--blue-l)}
+.lb-rank{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--bg);color:var(--muted);flex-shrink:0}
+.lb-rank.top{font-size:22px;background:transparent;width:32px;height:32px}
+.lb-info{flex:1;min-width:0}
+.lb-nm{font-size:13px;font-weight:800;color:var(--text)}
+.lb-row.me .lb-nm{color:var(--blue-d)}
+.lb-det{font-size:10px;color:var(--muted);font-weight:600;margin-top:2px}
+.lb-right{text-align:right;flex-shrink:0}
+.lb-stars{font-size:13px;font-weight:900;color:var(--amber-d)}
+.lb-pct{font-size:10px;color:var(--muted);font-weight:600}
+
+/* ════ BOTTOM TABS ════ */
+.btabs{display:flex;background:var(--card);border-top:1px solid var(--border);padding:5px 0 max(6px,env(safe-area-inset-bottom));position:sticky;bottom:0;z-index:20}
+.btab{flex:1;display:flex;flex-direction:column;align-items:center;padding:5px 4px;border:none;background:none;color:var(--muted);font-size:10px;font-weight:700;gap:2px;transition:color .15s}
+.btab .ti{font-size:21px}
+.btab.on{color:var(--blue)}
+
+/* ════ TOAST ════ */
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:var(--card);border-radius:var(--r);padding:16px 26px;box-shadow:var(--shl);text-align:center;z-index:200;transition:transform .2s cubic-bezier(.175,.885,.32,1.275);pointer-events:none;border:2.5px solid transparent;min-width:165px}
+.toast.show{transform:translate(-50%,-50%) scale(1)}
+.toast-em{font-size:36px;margin-bottom:4px}
+.toast-tx{font-size:15px;font-weight:800}
+.toast.tok{border-color:var(--green)} .toast.ter{border-color:var(--red)}
+
+/* ════ LOADER ════ */
+.loader{position:fixed;inset:0;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center;z-index:300;opacity:0;pointer-events:none;transition:opacity .2s}
+.loader.show{opacity:1;pointer-events:all}
+.spin{width:36px;height:36px;border:4px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ════ RESPONSIVE ════ */
+@media(min-width:600px){.ans-btn{font-size:25px;min-height:68px}.sn,.sb{width:50px;height:50px;font-size:17px}}
+@media(max-width:360px){.sn,.sb{width:38px;height:38px;font-size:13px}.ans-btn{font-size:18px;min-height:52px}}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div class="loader" id="loader"><div class="spin"></div></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><div class="toast-em" id="toast-em">✅</div><div class="toast-tx" id="toast-tx">Đúng rồi!</div></div>
+
+<!-- ════ ONBOARDING ════ -->
+<div class="screen active" id="scr-ob">
+  <div class="ob-wrap">
+    <span class="ob-emoji">🐧</span>
+    <h1 class="ob-title">Ôn Tập Hè!</h1>
+    <p class="ob-sub">Học vui mỗi ngày · Giỏi hơn mỗi hè 🌟</p>
+    <label class="ob-lbl" for="ob-inp">Tên của bạn là gì?</label>
+    <input class="ob-input" id="ob-inp" type="text" placeholder="VD: Minh Anh" maxlength="50" autocomplete="off" inputmode="text"/>
+    <div class="ob-errtxt" id="ob-err"></div>
+    <button class="ob-btn" id="ob-btn" onclick="doRegister()">Bắt đầu học ngay! 🚀</button>
+    <p class="ob-note">Tên được lưu sau khi bạn hoàn thành bài học đầu tiên. Nếu không có mạng, bạn vẫn học được bình thường!</p>
+  </div>
+</div>
+
+<!-- ════ HOME ════ -->
+<div class="screen" id="scr-home">
+  <div class="home-top">
+    <span class="home-emoji">🐧</span>
+    <h1 class="home-ttl">Ôn Tập Hè<br>Lớp 1 · 2 · 3</h1>
+    <p class="home-sub">Học vui mỗi ngày · Giỏi hơn mỗi hè! 🌟</p>
+    <div class="home-chip">👤 <span id="hm-name">Bạn</span>&nbsp;·&nbsp;⭐ <span id="hm-stars">0</span></div>
+  </div>
+  <div class="grade-sec">
+    <div class="sec-lbl">Chọn lớp của bạn</div>
+    <div class="grade-grid">
+      <div class="g-card g1 active-g" onclick="openGrade(1)">
+        <div class="g-em">🐣</div><div class="g-nm">Lớp 1</div><div class="g-sub">Cộng, trừ, dãy số</div>
+      </div>
+      <div class="g-card locked">
+        <div class="g-lock">Sắp có</div><div class="g-em">🐥</div><div class="g-nm">Lớp 2</div><div class="g-sub">Nhân, chia cơ bản</div>
+      </div>
+      <div class="g-card locked">
+        <div class="g-lock">Sắp có</div><div class="g-em">🐓</div><div class="g-nm">Lớp 3</div><div class="g-sub">Phân số, hình học</div>
+      </div>
+    </div>
+    <button class="home-lb" onclick="openLB()">🏆 Bảng xếp hạng toàn trường</button>
+  </div>
+  <div class="btabs">
+    <button class="btab on" onclick="showHome()"><span class="ti">🏠</span>Trang chủ</button>
+    <button class="btab" onclick="openGrade(1)"><span class="ti">📚</span>Bài học</button>
+    <button class="btab" onclick="openHist()"><span class="ti">📊</span>Lịch sử</button>
+    <button class="btab" onclick="openLB()"><span class="ti">🏆</span>Xếp hạng</button>
+  </div>
+</div>
+
+<!-- ════ SUBJECT ════ -->
+<div class="screen" id="scr-subj">
+  <div class="top-nav">
+    <button class="btn-back" onclick="showHome()">←</button>
+    <span class="nav-ttl">🐣 Lớp 1 – Toán</span>
+    <span class="nav-badge" id="subj-stars">⭐ 0</span>
+  </div>
+  <div class="subj-body">
+    <div class="subj-sec">📐 Phép tính cơ bản</div>
+    <div class="t-card" onclick="startTopic('add10')">
+      <div class="t-ico" style="background:#EFF6FF">➕</div>
+      <div class="t-body"><div class="t-nm">Phép cộng trong 10</div><div class="t-ds">Cộng hai số, tổng ≤ 10</div><div class="dots-row" id="dot-add10"></div><div class="t-prog"><div class="t-bar"><div class="t-fill" id="bar-add10" style="width:0%;background:var(--blue)"></div></div><span class="t-pct" id="sc-add10">0/0</span></div></div>
+      <span class="t-arr">›</span>
+    </div>
+    <div class="t-card" onclick="startTopic('sub10')">
+      <div class="t-ico" style="background:#FFF7ED">➖</div>
+      <div class="t-body"><div class="t-nm">Phép trừ trong 10</div><div class="t-ds">Trừ hai số, kết quả ≥ 0</div><div class="dots-row" id="dot-sub10"></div><div class="t-prog"><div class="t-bar"><div class="t-fill" id="bar-sub10" style="width:0%;background:var(--amber)"></div></div><span class="t-pct" id="sc-sub10">0/0</span></div></div>
+      <span class="t-arr">›</span>
+    </div>
+    <div class="t-card" onclick="startTopic('add100')">
+      <div class="t-ico" style="background:#F0FDF4">🔢</div>
+      <div class="t-body"><div class="t-nm">Cộng trong phạm vi 100</div><div class="t-ds">Cộng có nhớ, tổng ≤ 100</div><div class="dots-row" id="dot-add100"></div><div class="t-prog"><div class="t-bar"><div class="t-fill" id="bar-add100" style="width:0%;background:var(--green)"></div></div><span class="t-pct" id="sc-add100">0/0</span></div></div>
+      <span class="t-arr">›</span>
+    </div>
+    <div class="t-card" onclick="startTopic('sub100')">
+      <div class="t-ico" style="background:#FEF2F2">🔻</div>
+      <div class="t-body"><div class="t-nm">Trừ trong phạm vi 100</div><div class="t-ds">Trừ có nhớ, kết quả ≥ 0</div><div class="dots-row" id="dot-sub100"></div><div class="t-prog"><div class="t-bar"><div class="t-fill" id="bar-sub100" style="width:0%;background:var(--red)"></div></div><span class="t-pct" id="sc-sub100">0/0</span></div></div>
+      <span class="t-arr">›</span>
+    </div>
+    <div class="t-card" onclick="startTopic('mixed')">
+      <div class="t-ico" style="background:#F5F3FF">🔀</div>
+      <div class="t-body"><div class="t-nm">Hỗn hợp cộng – trừ</div><div class="t-ds">Cả cộng lẫn trừ, phạm vi 100</div><div class="dots-row" id="dot-mixed"></div><div class="t-prog"><div class="t-bar"><div class="t-fill" id="bar-mixed" style="width:0%;background:var(--purple)"></div></div><span class="t-pct" id="sc-mixed">0/0</span></div></div>
+      <span class="t-arr">›</span>
+    </div>
+    <div class="subj-sec">🧠 Tư duy số</div>
+    <div class="t-card" onclick="startTopic('seq_up')">
+      <div class="t-ico" style="background:#F0FDFA">📈</div>
+      <div class="t-body"><div class="t-nm">Dãy số tăng dần</div><div class="t-ds">Tìm số tiếp theo trong dãy tăng</div><div class="dots-row" id="dot-seq_up"></div><div class="t-prog"><div class="t-bar"><div class="t-fill" id="bar-seq_up" style="width:0%;background:var(--teal)"></div></div><span class="t-pct" id="sc-seq_up">0/0</span></div></div>
+      <span class="t-arr">›</span>
+    </div>
+    <div class="t-card" onclick="startTopic('seq_down')">
+      <div class="t-ico" style="background:#FFFBEB">📉</div>
+      <div class="t-body"><div class="t-nm">Dãy số giảm dần</div><div class="t-ds">Tìm số tiếp theo trong dãy giảm</div><div class="dots-row" id="dot-seq_down"></div><div class="t-prog"><div class="t-bar"><div class="t-fill" id="bar-seq_down" style="width:0%;background:var(--amber)"></div></div><span class="t-pct" id="sc-seq_down">0/0</span></div></div>
+      <span class="t-arr">›</span>
+    </div>
+    <div class="t-card" onclick="startTopic('missing')">
+      <div class="t-ico" style="background:#F5F3FF">🔍</div>
+      <div class="t-body"><div class="t-nm">Số bị thiếu ở giữa</div><div class="t-ds">Điền số còn khuyết trong dãy</div><div class="dots-row" id="dot-missing"></div><div class="t-prog"><div class="t-bar"><div class="t-fill" id="bar-missing" style="width:0%;background:var(--purple)"></div></div><span class="t-pct" id="sc-missing">0/0</span></div></div>
+      <span class="t-arr">›</span>
+    </div>
+    <div class="t-card" onclick="startTopic('compare')">
+      <div class="t-ico" style="background:#EFF6FF">⚖️</div>
+      <div class="t-body"><div class="t-nm">So sánh số</div><div class="t-ds">Điền dấu &gt; &lt; = vào chỗ trống</div><div class="dots-row" id="dot-compare"></div><div class="t-prog"><div class="t-bar"><div class="t-fill" id="bar-compare" style="width:0%;background:var(--blue)"></div></div><span class="t-pct" id="sc-compare">0/0</span></div></div>
+      <span class="t-arr">›</span>
+    </div>
+    <div class="t-card" onclick="startTopic('puzzle')">
+      <div class="t-ico" style="background:#FDF2F8">🧩</div>
+      <div class="t-body"><div class="t-nm">Đố vui tư duy</div><div class="t-ds">Số bí ẩn, liền trước, liền sau</div><div class="dots-row" id="dot-puzzle"></div><div class="t-prog"><div class="t-bar"><div class="t-fill" id="bar-puzzle" style="width:0%;background:var(--pink)"></div></div><span class="t-pct" id="sc-puzzle">0/0</span></div></div>
+      <span class="t-arr">›</span>
+    </div>
+  </div>
+  <div class="btabs">
+    <button class="btab" onclick="showHome()"><span class="ti">🏠</span>Trang chủ</button>
+    <button class="btab on" onclick="refreshSubj()"><span class="ti">📚</span>Bài học</button>
+    <button class="btab" onclick="openHist()"><span class="ti">📊</span>Lịch sử</button>
+    <button class="btab" onclick="openLB()"><span class="ti">🏆</span>Xếp hạng</button>
+  </div>
+</div>
+
+<!-- ════ LESSON ════ -->
+<div class="screen" id="scr-lesson">
+  <div class="lesson-hdr">
+    <div class="lesson-row1">
+      <button class="btn-back" onclick="exitLesson()">←</button>
+      <span class="lesson-nm" id="lesson-nm">Phép cộng</span>
+      <div class="timer" id="timer">⏱ 0:00</div>
+    </div>
+    <div class="q-bar"><div class="q-fill" id="q-fill" style="width:0%"></div></div>
+    <div class="q-num" id="q-num">Câu 1 / 10</div>
+  </div>
+  <div class="lesson-body">
+    <div class="q-card">
+      <div class="q-tag" id="q-tag">Phép tính</div>
+      <div id="q-disp"></div>
+      <div class="q-hint" id="q-hint"></div>
+    </div>
+    <div class="ans-grid" id="ans-grid"></div>
+  </div>
+</div>
+
+<!-- ════ RESULT ════ -->
+<div class="screen" id="scr-result">
+  <div class="top-nav">
+    <button class="btn-back" onclick="backSubj()">←</button>
+    <span class="nav-ttl">Kết quả bài làm</span>
+  </div>
+  <div class="result-body">
+    <div class="r-emoji" id="r-emoji">🎉</div>
+    <h2 class="r-ttl" id="r-ttl">Xuất sắc!</h2>
+    <p class="r-msg" id="r-msg"></p>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 130 130">
+        <circle class="ring-bg" cx="65" cy="65" r="52"/>
+        <circle class="ring-arc" id="ring-arc" cx="65" cy="65" r="52" stroke="#3B82F6"/>
+        <text class="ring-pct" x="65" y="60" text-anchor="middle" id="r-pct">0%</text>
+        <text class="ring-frac" x="65" y="76" text-anchor="middle" id="r-frac">0/10</text>
+      </svg>
+    </div>
+    <div class="stars-row" id="stars-row"></div>
+    <div class="stats-3">
+      <div class="s3-card"><div class="s3-num clr-great" id="s-ok">0</div><div class="s3-lbl">Đúng</div></div>
+      <div class="s3-card"><div class="s3-num clr-retry" id="s-er">0</div><div class="s3-lbl">Sai</div></div>
+      <div class="s3-card"><div class="s3-num" id="s-tm" style="color:var(--blue)">0s</div><div class="s3-lbl">Thời gian</div></div>
+    </div>
+    <div class="r-btns">
+      <button class="btn-main" id="btn-next" onclick="doNext()">Bài tiếp theo 🚀</button>
+      <button class="btn-sec" onclick="doRetry()">Làm lại bài này 🔄</button>
+      <button class="btn-sec" onclick="backSubj()">Về danh sách 📚</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ HISTORY ════ -->
+<div class="screen" id="scr-hist">
+  <div class="top-nav">
+    <button class="btn-back" onclick="showHome()">←</button>
+    <span class="nav-ttl">📊 Lịch sử làm bài</span>
+    <button onclick="clearHist()" style="margin-left:auto;background:var(--red-l);color:var(--red-d);border:none;border-radius:20px;padding:4px 11px;font-size:11px;font-weight:700">Xoá</button>
+  </div>
+  <div class="hist-body"><div id="hist-list"></div></div>
+  <div class="btabs">
+    <button class="btab" onclick="showHome()"><span class="ti">🏠</span>Trang chủ</button>
+    <button class="btab" onclick="backSubj()"><span class="ti">📚</span>Bài học</button>
+    <button class="btab on" onclick="openHist()"><span class="ti">📊</span>Lịch sử</button>
+    <button class="btab" onclick="openLB()"><span class="ti">🏆</span>Xếp hạng</button>
+  </div>
+</div>
+
+<!-- ════ LEADERBOARD ════ -->
+<div class="screen" id="scr-lb">
+  <div class="top-nav">
+    <button class="btn-back" onclick="showHome()">←</button>
+    <span class="nav-ttl">🏆 Bảng xếp hạng</span>
+  </div>
+  <div class="lb-body">
+    <button class="lb-refresh" onclick="loadLB()">↻ Cập nhật</button>
+    <div id="lb-list"></div>
+  </div>
+  <div class="btabs">
+    <button class="btab" onclick="showHome()"><span class="ti">🏠</span>Trang chủ</button>
+    <button class="btab" onclick="backSubj()"><span class="ti">📚</span>Bài học</button>
+    <button class="btab" onclick="openHist()"><span class="ti">📊</span>Lịch sử</button>
+    <button class="btab on" onclick="openLB()"><span class="ti">🏆</span>Xếp hạng</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// ⚙️  CONFIG  — đổi thành domain thật trước khi deploy
+// ════════════════════════════════════════
+const API_BASE = 'https://DOMAIN_CUA_BAN/api';
+
+// ════════════════════════════════════════
+// TOPIC METADATA
+// ════════════════════════════════════════
+const TOPICS = {
+  add10:    { name:'Phép cộng trong 10',     icon:'➕' },
+  sub10:    { name:'Phép trừ trong 10',      icon:'➖' },
+  add100:   { name:'Cộng trong 100',         icon:'🔢' },
+  sub100:   { name:'Trừ trong 100',          icon:'🔻' },
+  mixed:    { name:'Hỗn hợp cộng – trừ',    icon:'🔀' },
+  seq_up:   { name:'Dãy số tăng dần',        icon:'📈' },
+  seq_down: { name:'Dãy số giảm dần',        icon:'📉' },
+  missing:  { name:'Số bị thiếu',            icon:'🔍' },
+  compare:  { name:'So sánh số',             icon:'⚖️' },
+  puzzle:   { name:'Đố vui tư duy',          icon:'🧩' },
+};
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+const S = {
+  name: null,       // tên học sinh (local)
+  studentId: null,  // uuid từ server
+  token: null,      // JWT
+  topic: null,
+  lessonIdx: 0,
+  questions: [],
+  curQ: 0,
+  score: 0,
+  startMs: 0,
+  timerTick: null,
+  answered: false,
+};
+
+// ════════════════════════════════════════
+// STORAGE HELPERS
+// ════════════════════════════════════════
+const LS = {
+  get: (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+  del: (k)    => localStorage.removeItem(k),
+};
+const getToken   = ()  => localStorage.getItem('otp_jwt');
+const setToken   = t   => localStorage.setItem('otp_jwt', t);
+const getStudent = ()  => LS.get('otp_stu');
+const setStudent = s   => LS.set('otp_stu', s);
+const getStats   = ()  => LS.get('otp_stats', {});
+const putStats   = s   => LS.set('otp_stats', s);
+const getHist    = ()  => LS.get('otp_hist', []);
+const addHist    = e   => { const h = getHist(); h.unshift(e); if (h.length > 200) h.pop(); LS.set('otp_hist', h); };
+
+// ════════════════════════════════════════
+// API
+// ════════════════════════════════════════
+async function apiFetch(path, opts = {}) {
+  const tok = getToken();
+  const hdrs = { 'Content-Type': 'application/json' };
+  if (tok) hdrs['Authorization'] = 'Bearer ' + tok;
+  const res  = await fetch(API_BASE + path, { headers: hdrs, ...opts });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Lỗi kết nối');
+  return data;
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+(function init() {
+  const stu = getStudent(), tok = getToken();
+  if (stu && tok) {
+    S.name = stu.name; S.studentId = stu.id; S.token = tok;
+    showHome();
+  } else {
+    showScr('scr-ob');
+    document.getElementById('ob-inp').addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); });
+    setTimeout(() => document.getElementById('ob-inp').focus(), 350);
+  }
+})();
+
+// ════════════════════════════════════════
+// ONBOARDING
+// ════════════════════════════════════════
+async function doRegister() {
+  const inp  = document.getElementById('ob-inp');
+  const name = inp.value.trim();
+  const err  = document.getElementById('ob-err');
+  const btn  = document.getElementById('ob-btn');
+  err.textContent = ''; inp.classList.remove('err');
+
+  if (!name) { err.textContent = 'Vui lòng nhập tên của bạn!'; inp.classList.add('err'); inp.focus(); return; }
+  if (name.length > 50) { err.textContent = 'Tên tối đa 50 ký tự.'; inp.classList.add('err'); return; }
+
+  S.name = name;
+  btn.disabled = true; btn.textContent = 'Đang kết nối…';
+
+  // Thử đăng ký server ngay; nếu offline vẫn cho vào học
+  try {
+    setLoader(true);
+    const d = await apiFetch('/students/register', { method: 'POST', body: JSON.stringify({ name }) });
+    setToken(d.token); setStudent(d.student);
+    S.token = d.token; S.studentId = d.student.id;
+  } catch (e) {
+    console.warn('[API] offline, local mode:', e.message);
+  } finally { setLoader(false); }
+
+  btn.disabled = false; btn.textContent = 'Bắt đầu học ngay! 🚀';
+  showHome();
+}
+
+// ════════════════════════════════════════
+// SCREEN ROUTING
+// ════════════════════════════════════════
+function showScr(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function setLoader(v) { document.getElementById('loader').classList.toggle('show', v); }
+
+function showHome() {
+  document.getElementById('hm-name').textContent = S.name || 'Bạn';
+  const stats = getStats();
+  document.getElementById('hm-stars').textContent = Object.values(stats).reduce((a, b) => a + (b.stars || 0), 0);
+  showScr('scr-home');
+}
+function openGrade(g) { if (g !== 1) return; refreshSubj(); showScr('scr-subj'); }
+function backSubj()   { refreshSubj(); showScr('scr-subj'); }
+function exitLesson() { stopTimer(); backSubj(); }
+function openHist()   { renderHist(); showScr('scr-hist'); }
+function openLB()     { showScr('scr-lb'); loadLB(); }
+function clearHist()  { if (confirm('Xoá toàn bộ lịch sử?')) { LS.del('otp_hist'); renderHist(); } }
+
+// ════════════════════════════════════════
+// SUBJECT UI
+// ════════════════════════════════════════
+function refreshSubj() {
+  const stats = getStats();
+  let total = 0;
+  Object.keys(TOPICS).forEach(k => {
+    const s   = stats[k] || {};
+    const pct = s.total > 0 ? Math.round((s.correct || 0) / s.total * 100) : 0;
+    total += (s.stars || 0);
+    const bar = document.getElementById('bar-' + k); if (bar) bar.style.width = pct + '%';
+    const sc  = document.getElementById('sc-'  + k); if (sc)  sc.textContent  = (s.correct || 0) + '/' + (s.total || 0);
+    renderDots(k, s.lessonsCompleted || 0);
+  });
+  document.getElementById('subj-stars').textContent = '⭐ ' + total;
+  document.getElementById('hm-stars').textContent   = total;
+}
+function renderDots(key, done) {
+  const el = document.getElementById('dot-' + key); if (!el) return;
+  el.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement('div'); d.className = 'dot' + (i < done ? ' on' : ''); el.appendChild(d);
+  }
+}
+
+// ════════════════════════════════════════
+// QUESTION GENERATORS
+// ════════════════════════════════════════
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+function genAll(topic, idx) {
+  const diff = Math.min(1, idx / 6);
+  return Array.from({ length: 10 }, () => gen1(topic, diff));
+}
+function gen1(topic, diff) {
+  switch (topic) {
+    case 'add10':    return gAdd(1, 10);
+    case 'sub10':    return gSub(1, 10);
+    case 'add100':   return gAdd(10, 100, diff);
+    case 'sub100':   return gSub(10, 100, diff);
+    case 'mixed':    return Math.random() < .5 ? gAdd(1, 100, diff) : gSub(1, 100, diff);
+    case 'seq_up':   return gSeq('up',   diff);
+    case 'seq_down': return gSeq('down', diff);
+    case 'missing':  return gMiss(diff);
+    case 'compare':  return gCmp(diff);
+    case 'puzzle':   return gPuzz(diff);
+    default:         return gAdd(1, 10);
+  }
+}
+function choices(ans, lo, hi) {
+  const s = new Set([ans]); let t = 0;
+  while (s.size < 4 && t++ < 80) {
+    const d = rnd(1, Math.max(2, Math.round((hi - lo) / 3)));
+    const w = ans + (Math.random() < .5 ? d : -d);
+    if (w >= lo && w <= hi && w !== ans) s.add(Math.round(w));
+  }
+  while (s.size < 4) { const v = rnd(lo, hi); if (!s.has(v)) s.add(v); }
+  return shuffle([...s]);
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function gAdd(lo, hi) {
+  const a = rnd(lo, hi - 1), b = rnd(1, Math.max(1, hi - a));
+  return { type: 'calc', tag: 'Phép cộng', txt: `${a} + ${b} = ?`, ans: a + b, ch: choices(a + b, 0, hi + 5) };
+}
+function gSub(lo, hi) {
+  const b = rnd(1, hi - 1), a = rnd(b, hi);
+  return { type: 'calc', tag: 'Phép trừ', txt: `${a} − ${b} = ?`, ans: a - b, ch: choices(a - b, 0, hi) };
+}
+function gSeq(dir, diff) {
+  const steps = [1, 2, 3, 5, 10], step = steps[Math.min(steps.length - 1, Math.floor(diff * steps.length))];
+  const len = 4, start = dir === 'up' ? rnd(1, 50) : rnd(step * len, 99);
+  const seq = Array.from({ length: len }, (_, i) => dir === 'up' ? start + i * step : start - i * step);
+  const ans = seq[len - 1];
+  return { type: 'seq', tag: dir === 'up' ? 'Dãy tăng dần' : 'Dãy giảm dần', seq: seq.slice(0, len - 1), dir, step, ans, ch: choices(ans, Math.max(0, ans - step * 4), ans + step * 4) };
+}
+function gMiss(diff) {
+  const steps = [1, 2, 3, 5, 10], step = steps[Math.min(steps.length - 1, Math.floor(diff * steps.length))];
+  const len = 5, start = rnd(1, 80);
+  const seq = Array.from({ length: len }, (_, i) => start + i * step);
+  const bp = diff < .4 ? 2 : rnd(1, len - 2);
+  const ans = seq[bp];
+  return { type: 'miss', tag: 'Số bị thiếu', seq, bp, step, ans, ch: choices(ans, Math.max(0, ans - step * 4), ans + step * 4) };
+}
+function gCmp(diff) {
+  const hi = diff < .3 ? 20 : diff < .7 ? 50 : 99;
+  let a = rnd(1, hi), b = rnd(1, hi);
+  if (Math.random() < .2) b = a;
+  const ans = a > b ? '>' : a < b ? '<' : '=';
+  return { type: 'cmp', tag: 'So sánh', a, b, ans, ch: [{ l: '>', v: '>' }, { l: '<', v: '<' }, { l: '=', v: '=' }] };
+}
+function gPuzz(diff) {
+  const t = rnd(0, 2);
+  if (t === 0) {
+    const tens = rnd(1, 9), units = rnd(0, 9), ans = tens * 10 + units;
+    return { type: 'puzz', tag: 'Số bí ẩn', html: `Tôi có hàng chục là <b>${tens}</b>,<br>hàng đơn vị là <b>${units}</b>.<br>Tôi là số mấy?`, ans: String(ans), ch: choices(ans, 1, 99).map(String) };
+  } else if (t === 1) {
+    const n = rnd(2, 98), before = Math.random() < .5, ans = before ? n - 1 : n + 1;
+    return { type: 'puzz', tag: 'Liền trước / Liền sau', html: before ? `Số liền trước của <b>${n}</b> là số mấy?` : `Số liền sau của <b>${n}</b> là số mấy?`, ans: String(ans), ch: choices(ans, Math.max(0, n - 3), n + 3).map(String) };
+  } else {
+    const a = rnd(30, 70); let b; do { b = rnd(30, 70); } while (b === a);
+    const dA = Math.abs(a - 50), dB = Math.abs(b - 50);
+    const ans = dA < dB ? String(a) : dB < dA ? String(b) : 'bằng nhau';
+    return { type: 'puzz', tag: 'Số nào gần 50 hơn?', html: `Số <b>${a}</b> và số <b>${b}</b>,<br>số nào gần <b>50</b> hơn?`, ans, ch: [{ l: String(a), v: String(a) }, { l: String(b), v: String(b) }, { l: 'Bằng nhau', v: 'bằng nhau' }] };
+  }
+}
+
+// ════════════════════════════════════════
+// LESSON FLOW
+// ════════════════════════════════════════
+function startTopic(topic) {
+  const stats = getStats();
+  S.topic = topic; S.lessonIdx = stats[topic]?.lessonsCompleted || 0;
+  beginLesson();
+}
+function doNext()  { S.lessonIdx++; beginLesson(); }
+function doRetry() { beginLesson(); }
+
+function beginLesson() {
+  S.questions = genAll(S.topic, S.lessonIdx);
+  S.curQ = 0; S.score = 0; S.answered = false;
+  document.getElementById('lesson-nm').textContent = TOPICS[S.topic].icon + ' ' + TOPICS[S.topic].name;
+  startTimer(); showScr('scr-lesson'); renderQ();
+}
+
+function renderQ() {
+  const q    = S.questions[S.curQ];
+  const pct  = S.curQ / S.questions.length * 100;
+  document.getElementById('q-fill').style.width = pct + '%';
+  document.getElementById('q-num').textContent  = `Câu ${S.curQ + 1} / ${S.questions.length}`;
+  document.getElementById('q-tag').textContent  = q.tag;
+  document.getElementById('q-hint').textContent = '';
+  S.answered = false;
+
+  const disp = document.getElementById('q-disp');
+  const hint = document.getElementById('q-hint');
+  const grid = document.getElementById('ans-grid');
+  grid.innerHTML = '';
+
+  if (q.type === 'calc') {
+    disp.innerHTML = `<div class="q-txt">${q.txt}</div>`;
+    hint.textContent = '👆 Chọn đáp án đúng nhé!';
+    numGrid(q.ch, q.ans);
+  } else if (q.type === 'seq') {
+    let h = '<div class="seq-row">';
+    q.seq.forEach(n => { h += `<div class="sn">${n}</div><div class="s-arrow">→</div>`; });
+    h += '<div class="sb" id="seq-blank">?</div></div>';
+    disp.innerHTML = h;
+    hint.textContent = `💡 Bước nhảy ${q.dir === 'up' ? '+' : '−'}${q.step}`;
+    numGrid(q.ch, q.ans);
+  } else if (q.type === 'miss') {
+    let h = '<div class="seq-row">';
+    q.seq.forEach((n, i) => {
+      h += i === q.bp ? '<div class="sb" id="seq-blank">?</div>' : `<div class="sn">${n}</div>`;
+      if (i < q.seq.length - 1) h += '<div class="s-arrow">→</div>';
+    });
+    disp.innerHTML = h + '</div>';
+    hint.textContent = '💡 Tìm số còn thiếu trong dãy!';
+    numGrid(q.ch, q.ans);
+  } else if (q.type === 'cmp') {
+    disp.innerHTML = `<div class="seq-row"><div class="sn" style="width:52px;height:52px;font-size:20px">${q.a}</div><div class="s-arrow" style="font-size:22px">?</div><div class="sn" style="width:52px;height:52px;font-size:20px">${q.b}</div></div>`;
+    hint.textContent = '💡 Điền dấu thích hợp vào ô ?';
+    grid.style.gridTemplateColumns = 'repeat(3,1fr)';
+    q.ch.forEach(c => {
+      const btn = mkBtn(c.l, '26px', () => pick(c.v, q.ans, btn, grid));
+      grid.appendChild(btn);
+    });
+  } else if (q.type === 'puzz') {
+    disp.innerHTML = `<div class="q-txt" style="font-size:clamp(15px,4.5vw,22px);line-height:1.7">${q.html}</div>`;
+    hint.textContent = '💡 Đọc kỹ rồi chọn đáp án!';
+    if (typeof q.ch[0] === 'object') {
+      grid.style.gridTemplateColumns = q.ch.length === 3 ? 'repeat(3,1fr)' : 'repeat(2,1fr)';
+      q.ch.forEach(c => {
+        const btn = mkBtn(c.l, '16px', () => pick(c.v, q.ans, btn, grid));
+        grid.appendChild(btn);
+      });
+    } else numGrid(q.ch, q.ans);
+  }
+}
+
+function mkBtn(label, fontSize, onClick) {
+  const b = document.createElement('button');
+  b.className = 'ans-btn'; b.textContent = label; b.style.fontSize = fontSize;
+  b.onclick = onClick; return b;
+}
+function numGrid(ch, ans) {
+  const g = document.getElementById('ans-grid');
+  g.style.gridTemplateColumns = 'repeat(2,1fr)';
+  ch.forEach(c => { g.appendChild(mkBtn(String(c), '22px', (ev) => pick(String(c), String(ans), ev.currentTarget, g))); });
+}
+
+function pick(val, correct, btn, grid) {
+  if (S.answered) return;
+  S.answered = true;
+  const ok = val === correct;
+  if (ok) { S.score++; btn.classList.add('c'); showToast(true); }
+  else {
+    btn.classList.add('w');
+    grid.querySelectorAll('.ans-btn').forEach(b => { if (b.textContent === correct) b.classList.add('rv'); });
+    showToast(false);
+  }
+  const blank = document.getElementById('seq-blank');
+  if (blank) { blank.textContent = correct; blank.classList.add(ok ? 'ok' : 'er'); }
+  grid.querySelectorAll('.ans-btn').forEach(b => b.disabled = true);
+  setTimeout(() => { hideToast(); S.curQ++; S.curQ < S.questions.length ? renderQ() : finishLesson(); }, 1100);
+}
+
+// ════════════════════════════════════════
+// TIMER
+// ════════════════════════════════════════
+function startTimer() {
+  stopTimer(); S.startMs = Date.now();
+  S.timerTick = setInterval(() => {
+    const e = Math.floor((Date.now() - S.startMs) / 1000);
+    const m = Math.floor(e / 60), s = e % 60;
+    document.getElementById('timer').textContent = `⏱ ${m}:${String(s).padStart(2, '0')}`;
+  }, 1000);
+}
+function stopTimer() { clearInterval(S.timerTick); S.timerTick = null; }
+
+// ════════════════════════════════════════
+// FINISH LESSON
+// ════════════════════════════════════════
+async function finishLesson() {
+  stopTimer();
+  const elapsed = Math.round((Date.now() - S.startMs) / 1000);
+  const total = 10, correct = S.score;
+  const pct   = Math.round(correct / total * 100);
+  const stars = pct === 100 ? 3 : pct >= 80 ? 2 : pct >= 50 ? 1 : 0;
+
+  // Cập nhật local stats
+  const st = getStats();
+  const s  = st[S.topic] || { total: 0, correct: 0, lessonsCompleted: 0, stars: 0 };
+  s.total  += total; s.correct += correct;
+  s.lessonsCompleted = Math.max(s.lessonsCompleted || 0, S.lessonIdx + 1);
+  s.stars  = (s.stars || 0) + stars;
+  st[S.topic] = s; putStats(st);
+
+  // Lưu lịch sử local
+  addHist({ topic: S.topic, topicName: TOPICS[S.topic].name, lessonIdx: S.lessonIdx, correct, total, pct, stars, elapsed, date: new Date().toISOString() });
+
+  // Gửi server (non-blocking)
+  pushResult({ topic: S.topic, topic_name: TOPICS[S.topic].name, lesson_idx: S.lessonIdx, correct, total, pct, stars, elapsed_sec: elapsed });
+
+  renderResult(correct, total, pct, stars, elapsed);
+  showScr('scr-result');
+}
+
+async function pushResult(data) {
+  // Nếu chưa có token (học offline từ đầu), thử đăng ký lại
+  if (!getToken() && S.name) {
+    try {
+      const d = await apiFetch('/students/register', { method: 'POST', body: JSON.stringify({ name: S.name }) });
+      setToken(d.token); setStudent(d.student); S.token = d.token; S.studentId = d.student.id;
+    } catch { return; }
+  }
+  if (!getToken()) return;
+  try { await apiFetch('/results', { method: 'POST', body: JSON.stringify(data) }); }
+  catch (e) { console.warn('[API] result save failed:', e.message); }
+}
+
+function renderResult(correct, total, pct, stars, elapsed) {
+  let emoji, title, msg;
+  if      (pct === 100) { emoji = '🏆'; title = 'Hoàn hảo!';           msg = 'Tuyệt vời! Bạn trả lời đúng tất cả câu! 🌟'; }
+  else if (pct >= 80)   { emoji = '🎉'; title = 'Giỏi lắm!';           msg = `Bạn đúng ${correct}/${total} câu. Xuất sắc! Tiếp tục nhé! 💪`; }
+  else if (pct >= 60)   { emoji = '😊'; title = 'Khá tốt!';            msg = `Bạn đúng ${correct}/${total} câu. Đang tiến bộ! Cố thêm nào! 📚`; }
+  else if (pct >= 40)   { emoji = '🤗'; title = 'Cố lên nào!';         msg = `Bạn đúng ${correct}/${total} câu. Không sao, lần sau sẽ tốt hơn! 🌈`; }
+  else                  { emoji = '💡'; title = 'Tiếp tục cố gắng!';   msg = `Bạn đúng ${correct}/${total} câu. Luyện thêm là giỏi thôi! ✨`; }
+
+  document.getElementById('r-emoji').textContent = emoji;
+  document.getElementById('r-ttl').textContent   = title;
+  document.getElementById('r-msg').textContent   = msg;
+
+  const arc = document.getElementById('ring-arc'), C = 326.73;
+  arc.style.strokeDashoffset = C;
+  arc.style.stroke = pct >= 80 ? '#22C55E' : pct >= 60 ? '#F59E0B' : '#EF4444';
+  setTimeout(() => arc.style.strokeDashoffset = C - (pct / 100) * C, 100);
+  document.getElementById('r-pct').textContent  = pct + '%';
+  document.getElementById('r-frac').textContent = correct + '/' + total;
+
+  const sr = document.getElementById('stars-row'); sr.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const sp = document.createElement('span');
+    sp.className = 'star' + (i < stars ? ' earn' : '');
+    sp.textContent = i < stars ? '⭐' : '☆'; sp.style.animationDelay = (i * .15) + 's';
+    sr.appendChild(sp);
+  }
+  document.getElementById('s-ok').textContent  = correct;
+  document.getElementById('s-er').textContent  = total - correct;
+  const m = Math.floor(elapsed / 60), se = elapsed % 60;
+  document.getElementById('s-tm').textContent  = m > 0 ? `${m}p${se}s` : elapsed + 's';
+  document.getElementById('btn-next').textContent = `🚀 Bài tiếp theo (bài ${S.lessonIdx + 2})`;
+}
+
+// ════════════════════════════════════════
+// HISTORY
+// ════════════════════════════════════════
+function renderHist() {
+  const list = document.getElementById('hist-list');
+  const h    = getHist();
+  if (!h.length) { list.innerHTML = '<div class="empty-msg">📭 Chưa có lịch sử.<br>Hoàn thành bài học đầu tiên nhé! 🐧</div>'; return; }
+  list.innerHTML = h.map(e => {
+    const t   = TOPICS[e.topic];
+    const d   = new Date(e.date);
+    const ds  = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const cls = e.pct >= 80 ? 'clr-great' : e.pct >= 50 ? 'clr-ok' : 'clr-retry';
+    return `<div class="h-row"><div class="h-ico">${t?.icon || '📝'}</div><div class="h-info"><div class="h-nm">${e.topicName} – Bài ${(e.lessonIdx || 0) + 1}</div><div class="h-dt">${ds} · ${'⭐'.repeat(e.stars || 0)}${'☆'.repeat(3 - (e.stars || 0))}</div></div><div class="h-score ${cls}">${e.correct}/${e.total}<br><small>${e.pct}%</small></div></div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+// LEADERBOARD
+// ════════════════════════════════════════
+async function loadLB() {
+  const list = document.getElementById('lb-list');
+  list.innerHTML = '<div class="empty-msg">⏳ Đang tải bảng xếp hạng…</div>';
+  try {
+    const d  = await apiFetch('/leaderboard');
+    const lb = d.leaderboard || [];
+    if (!lb.length) { list.innerHTML = '<div class="empty-msg">🏅 Chưa có ai lên bảng.<br>Hoàn thành bài học để lên bảng! 🌟</div>'; return; }
+    const me = S.name;
+    list.innerHTML = lb.map((r, i) => {
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : null;
+      const rHtml = medal ? `<div class="lb-rank top">${medal}</div>` : `<div class="lb-rank">${i + 1}</div>`;
+      const isMe  = r.student_name === me;
+      return `<div class="lb-row${isMe ? ' me' : ''}">${rHtml}<div class="lb-info"><div class="lb-nm">${r.student_name}${isMe ? ' 👈' : ''}</div><div class="lb-det">${r.lessons_done} bài · ${r.total_correct}/${r.total_questions} đúng</div></div><div class="lb-right"><div class="lb-stars">⭐ ${r.total_stars}</div><div class="lb-pct">${r.avg_pct}% đúng</div></div></div>`;
+    }).join('');
+  } catch (e) {
+    list.innerHTML = `<div class="empty-msg">⚠️ Không thể tải bảng xếp hạng.<br><small style="color:#94A3B8">${e.message}</small></div>`;
+  }
+}
+
+// ════════════════════════════════════════
+// TOAST FEEDBACK
+// ════════════════════════════════════════
+const OK_EM = ['✅','🎉','⭐','👏','🌟','💪','🥳'];
+const ER_EM = ['😅','💡','🤔','❌'];
+const OK_TX = ['Đúng rồi!','Giỏi lắm!','Tuyệt vời!','Chính xác!','Xuất sắc!'];
+const ER_TX = ['Chưa đúng!','Thử lại nhé!','Gần đúng rồi!','Xem đáp án nào!'];
+
+function showToast(ok) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-em').textContent = ok ? OK_EM[rnd(0, OK_EM.length - 1)] : ER_EM[rnd(0, ER_EM.length - 1)];
+  document.getElementById('toast-tx').textContent = ok ? OK_TX[rnd(0, OK_TX.length - 1)] : ER_TX[rnd(0, ER_TX.length - 1)];
+  el.className = 'toast show ' + (ok ? 'tok' : 'ter');
+}
+function hideToast() { document.getElementById('toast').className = 'toast'; }
+</script>
+</body>
+</html>
